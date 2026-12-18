@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Police Court Diary</title>
+  <style>
+    :root{--navy:#1c3a6e;--navy-d:#14294f;--bg:#e9edf3;--card:#f6f7fa;--cell:#fafbfd;--line:#cfd6e2;--ink:#2b3240;--mute:#6a7385;--sel:#dfe8fa;--btn2:#dde2eb;--badge:#c0392b;--field:#fff;--red:#c0392b;--green:#1e8e3e;
+    box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12161d;--card:#1b212b;--cell:#222a36;--line:#34404f;--ink:#e6eaf2;--mute:#97a1b3;--sel:#24395f;--btn2:#2b3544;--navy:#3f6bb8;--navy-d:#1a2f57;--field:#222a36;--red:#e5604f;--green:#3cc063}}
+    :root[data-theme="dark"]{color-scheme:dark;--bg:#12161d;--card:#1b212b;--cell:#222a36;--line:#34404f;--ink:#e6eaf2;--mute:#97a1b3;--sel:#24395f;--btn2:#2b3544;--navy:#3f6bb8;--navy-d:#1a2f57;--field:#222a36;--red:#e5604f;--green:#3cc063}
+    html{scroll-padding-top:env(safe-area-inset-top,0px)}
+    *{box-sizing:border-box}
+    body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);margin:0;touch-action:pan-y pinch-zoom}
+    header{background:var(--navy-d);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px}
+    header h1{margin:0;font-size:clamp(1rem,3.6vw,1.4rem);font-weight:800;text-transform:uppercase;text-align:left}
+    #navbar{display:flex;gap:8px;flex-shrink:0}
+    #navbar.hidden{display:none}
+    #navbar button{margin:0;width:44px;height:44px;padding:0;font-size:1.4rem;line-height:1;background:var(--btn2);color:var(--ink)}
+    main{max-width:900px;margin:0 auto;padding:14px 12px 32px;display:grid;gap:14px}
+    body.wide main{max-width:none;padding:8px 4px 24px}
+    body.wide .card{padding:8px;border-radius:8px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .card .card{margin-top:12px;background:var(--cell)}
+    .hidden{display:none}
+    h3{margin:0 0 10px}
+    .h{display:flex;align-items:center;margin-bottom:10px}.h h3{margin:0}
+    .fh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.fh h3{margin:0}
+    .bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    .bar h2{flex:1;margin:0;text-align:center;font-size:1.25rem}
+    button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:11px 16px;margin:4px 3px;background:var(--navy);color:#fff;font-weight:700}
+    button.nav{width:42px;height:42px;padding:0;margin:0;background:var(--btn2);color:var(--ink);font-size:1.2rem}
+    button.sec{background:var(--btn2);color:var(--ink)}
+    button.remove{background:#b52b35;color:#fff}
+    .small{padding:7px 10px;font-size:13px;margin:2px}
+    .plus{width:34px;height:34px;padding:0;border-radius:50%;font-size:1.4rem;line-height:1;margin:0 0 0 10px}
+    .tick{width:40px;height:40px;padding:0;margin:0;background:var(--red);color:#fff;font-size:1.2rem}
+    .tick.on{background:var(--green)}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6aa0ff;outline-offset:2px}
+    .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+    .dow{text-align:center;font-size:.85rem;color:var(--mute);padding:6px 0}
+    .day{position:relative;min-height:60px;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--cell);color:var(--ink);text-align:left;padding:8px;font-weight:700}
+    .day.out{color:var(--mute);font-weight:400}
+    .day.sel{background:var(--sel);border:2px solid var(--navy)}
+    .day.today::after{content:"";position:absolute;right:8px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--navy)}
+    .day .n{position:absolute;right:6px;bottom:6px;min-width:22px;height:22px;border-radius:11px;background:var(--badge);color:#fff;font-size:.75rem;display:grid;place-items:center;padding:0 6px}
+    .note{font-size:12px;color:var(--mute)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    label{display:block;font-weight:bold;margin:10px 0 5px}
+    input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font:inherit}
+    textarea{min-height:75px}
+    .auto{margin-top:8px;font-size:.95rem;color:var(--mute)}.auto b{color:var(--ink)}
+    .prow{display:grid;grid-template-columns:repeat(4,1fr) auto auto;gap:8px;align-items:center;margin-bottom:10px}
+    .prow.lw{grid-template-columns:repeat(2,1fr) auto auto}
+    .prow.rem{grid-template-columns:2fr 1fr auto auto}
+    .bw,.case small.bw{color:var(--red);font-weight:800}
+    .box{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px;background:var(--field);padding-left:8px;min-width:0}
+    .box input{border:0;background:transparent;padding:11px 8px}
+    .tag{font-weight:700;color:var(--red);white-space:nowrap}
+    .tag.on{color:var(--green)}
+    .adv{font-weight:700;color:var(--mute);white-space:nowrap}
+    .srow{display:grid;grid-template-columns:1fr 1.6fr;gap:14px}
+    .case{border:1px solid var(--line);background:var(--cell);border-radius:10px;padding:12px;margin-top:8px}
+    body.wide .case{padding:8px 10px;margin-top:6px}
+    .case .top{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;align-items:center}
+    .case small{display:block;color:var(--mute);margin-top:3px}
+    .dc{cursor:pointer}
+    .ids{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
+    .mid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;margin:0 auto}
+    .mid input{width:200px;min-height:48px;font-size:1.05rem}
+    .mid button{margin:0;min-height:48px}
+    .cd{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:6px}
+    .cd>span{color:var(--mute);font-size:.92rem}
+    .cd>span.bw{color:var(--red);font-size:.95rem}
+    .badge{display:inline-block;background:#e3edfb;color:#175db5;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:700}
+    .empty{color:var(--mute);margin:0}
+    .trial{font-size:.8rem;color:var(--mute)}
+    body.pen button{min-height:52px}
+    body.pen button.nav,body.pen #navbar button{min-height:0}
+    body.pen input,body.pen select,body.pen textarea{min-height:54px;font-size:1.1rem}
+    body.pen .day{min-height:76px}
+    body.pen .small{min-height:46px}
+    @media (max-width:700px){.prow,.prow.lw{grid-template-columns:1fr 1fr}.prow .tick,.prow .remove{justify-self:start}}
+    @media (max-width:560px){.srow{grid-template-columns:1fr}.day{min-height:48px;padding:6px}.cal{gap:4px}}
+    .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.menu button{margin:0;padding:22px 12px;font-size:1.05rem}
+    #lock{position:fixed;inset:0;background:var(--bg);z-index:99;display:grid;place-items:center}#lock.hidden{display:none}#lock>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;width:min(320px,90vw);text-align:center}
+    #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:98;font-size:14px;max-width:90vw}
+    #toast:empty{display:none}
+  </style>
+</head>
+<body>
+<header><h1 id="hTitle">Police Court Diary</h1><div id="navbar" class="hidden"><button type="button" id="homeBtn" aria-label="Home">鈱�</button><button type="button" id="backBtn" aria-label="Back">鈥�</button></div></header>
+<div id="toast"></div>
+<main>
+
+  <section class="card">
+    <div class="bar">
+      <button class="nav" id="prev" aria-label="Previous month">鈥�</button>
+      <h2 id="title"></h2>
+      <button class="nav" id="next" aria-label="Next month">鈥�</button>
+      <button id="addBtn">+ ADD CASE</button>
+    </div>
+    <div class="cal" id="dow"></div>
+    <div class="cal" id="cal" style="margin-top:4px"></div>
+    <p class="note">Numbers indicate the pending diary entries assigned to each date.</p>
+  </section>
+
+  <section class="card" id="home"><h3>Menu</h3><div class="menu"><button type="button" data-pg="today">馃棑锔� Today鈥檚 Cases</button><button type="button" data-pg="calendar">馃搮 Calendar</button><button type="button" data-pg="search">馃攷 Case Search</button><button type="button" data-pg="details">馃搵 Case Details</button><button type="button" data-pg="word">馃搫 Word</button><button type="button" data-pg="attend">鉁� Attendance</button><button type="button" data-pg="backup">馃捑 Backup</button><button type="button" data-pg="reminder">馃敂 Reminder</button><button type="button" data-pg="settings">鈿欙笍 Settings</button></div><div id="bkAsk" class="hidden" style="margin-top:14px;padding:12px;border:2px solid var(--red);border-radius:10px"><b>Backup due.</b> Save your diary to Google Drive now?<br><button type="button" id="bkAskBtn">BACK UP NOW</button></div><p class="note" id="homeInfo"></p></section>
+  <section class="card hidden" id="detCard"><h3>CASE DETAILS</h3><label for="detStage">Stage</label><select id="detStage"></select><div id="detOut"></div></section>
+  <section class="card hidden" id="wordCard"><h3>WORD 鈥� MONTHLY REPORT</h3><label for="wordMonth">Month</label><select id="wordMonth"></select><div id="wordOut"></div></section>
+  <section class="card hidden" id="attCard"><h3>ATTENDANCE 鈥� MONTHLY</h3><label for="attMonth">Month</label><select id="attMonth"></select><div id="attOut"></div></section>
+  <section class="card hidden" id="setCard"><h3>SETTINGS</h3>
+    <label>Theme</label><select id="sTheme"><option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <label>Text size</label><select id="sFont"><option value="90">Small</option><option value="100">Normal</option><option value="115">Large</option><option value="130">Extra large</option></select>
+    <label>Courts list (one per line)</label><textarea id="sCourts" rows="6"></textarea>
+    <label>Court number types (one per line)</label><textarea id="sTypes"></textarea>
+    <label>Stages (one per line)</label><textarea id="sStages"></textarea>
+    <label>Backup reminder</label><select id="sRemind"><option value="0">Off</option><option value="1">Daily</option><option value="7">Weekly</option><option value="30">Monthly</option></select>
+    <label>App lock PIN (4鈥�8 digits)</label><input id="sPin" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN">
+    <button type="button" id="sSave">SAVE SETTINGS</button><button type="button" class="sec" id="sNoPin">REMOVE PIN</button><button type="button" class="remove" id="sWipe">ERASE ALL DATA</button><p class="note" id="sMsg"></p></section>
+
+  <section class="card hidden" id="remCard"><div class="fh"><h3>REMINDER</h3><button type="button" class="plus" id="remAdd" aria-label="Add reminder">+</button></div><p class="note">Notification every day at 8 AM and 8 PM (siren at 8 PM) until the date, or until you tick it.</p><div id="remList"></div></section>
+  <section class="card hidden" id="remNew"><h3>NEW REMINDER</h3><div class="prow rem" style="grid-template-columns:2fr 1fr auto"><div class="box"><input id="rText" placeholder="Task"></div><div class="box"><input id="rDate" placeholder="DD-MM-YYYY" inputmode="text" autocomplete="off"></div><button type="button" class="tick" id="rTick" title="Completed">鉁�</button></div><button type="button" id="rSave">SAVE REMINDER</button><p class="note" id="rMsg" style="color:#b52b35"></p></section>
+
+  <div id="lock" class="hidden"><div><h3>Police Court Diary</h3><input id="lockPin" type="password" inputmode="numeric" placeholder="Enter PIN"><button type="button" id="lockGo">UNLOCK</button><p class="note" id="lockMsg"></p></div></div>
+  <section class="card hidden" id="formCard">
+    <div class="fh"><h3 id="formTitle">New Case Entry</h3><span id="editActs" class="hidden"><button type="button" class="small sec" id="fHist">History</button><button type="button" class="small remove" id="fDel">Delete</button></span></div>
+    <form id="caseForm">
+      <div class="grid">
+        <div><label>Adjournment Date</label><input type="date" id="date" required></div>
+        <div><label>Court Name</label><select id="court" required></select></div>
+        <div><label>Court Number Type</label><select id="courtType" required></select></div>
+        <div><label>Court Number</label><input id="courtNo" placeholder="141/23" required>
+          <div class="auto">Court Number: <b id="cnDisp">鈥�</b></div></div>
+        <div><label>Crime Number</label><input id="crimeNo" placeholder="128/14" required></div>
+        <div><label>Stage</label><select id="stage" required onchange="toggleLW()"></select></div>
+        <div id="scUpd" class="hidden"><label>Got the SC number?</label><select id="scType"></select><input id="scNo" placeholder="New SC number e.g. 25/26" style="margin-top:6px"><button type="button" class="small" id="scOk">UPDATE TO SC NO.</button></div>
+        <div><label>BW / NBW</label><select id="bw"><option value="">None</option><option value="BW">BW</option><option value="NBW">NBW</option></select><div id="bwBox" class="hidden"><input id="bwText" placeholder="Enter BW / NBW details" style="margin-top:6px"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="h"><h3>Accused Details</h3><button type="button" class="plus" id="addAcc" aria-label="Add accused">+</button></div>
+        <div id="accusedList"></div>
+      </div>
+
+      <div class="card hidden" id="lwSection">
+        <div class="h"><h3>Listed Witness Examination</h3><button type="button" class="plus" id="addLw" aria-label="Add LW">+</button></div>
+        <div id="lwList"></div>
+      </div>
+
+      <div class="grid" style="margin-top:12px">
+        <div><label>Today's Work</label><textarea id="todayWork"></textarea></div>
+        <div><label>What Work Done</label><textarea id="workDone" placeholder="What happened at this adjournment"></textarea></div>
+        <div><label>Next Adjournment</label><input type="text" id="nextDate" placeholder="DD-MM-YYYY" inputmode="text" autocomplete="off"></div>
+        <div><label>Next Work</label><textarea id="nextWork"></textarea></div>
+      </div>
+      <p class="note" id="formMsg" style="color:#b52b35"></p>
+      <button type="submit" id="saveBtn">SAVE CASE</button>
+      <button type="reset" class="sec">CLEAR</button>
+      <button type="button" class="sec" id="cancelBtn">CANCEL</button>
+    </form>
+  </section>
+
+  <section class="card" id="dayCard">
+    <div id="dayList"></div>
+  </section>
+
+  <section class="card hidden" id="todayCard">
+    <div id="todayList"></div>
+  </section>
+
+  <section class="card">
+    <h3>CASE SEARCH</h3>
+    <div class="srow">
+      <div><label for="by" style="margin-top:0">Search By</label>
+        <select id="by"><option value="crimeNo">Crime Number</option><option value="courtNo">Court Number</option><option value="word">Search by Word</option></select></div>
+      <div><label for="q" style="margin-top:0">Enter Number</label><input id="q" placeholder="Enter number"></div>
+    </div>
+    <button id="go">SEARCH</button><button class="sec" id="clr">CLEAR</button>
+    <div id="results"></div>
+  </section>
+
+  <section class="card hidden" id="histCard">
+    <div class="bar"><h3 id="histTitle" style="flex:1;margin:0">History</h3><button type="button" class="sec small" id="histClose">CLOSE</button></div>
+    <div id="histList"></div>
+  </section>
+
+  <section class="card">
+    <h3>BACKUP</h3>
+    <p class="note"><b>Save to Google Drive (no setup):</b> tap "SAVE BACKUP TO GOOGLE DRIVE", choose <b>Drive</b> in the list that opens, pick your folder and tap Save. The file always has the same name; Google Drive may keep the older one beside it, so delete the older copy in Drive (the newest one is on top). Do this daily (the Home page reminds you). If the app is ever deleted or the tablet is changed: install the app again, open Backup, tap "RESTORE FROM FILE" and pick the backup file from Google Drive. The same "SAVE TO GOOGLE DRIVE" button is on the Word pages for Word files. If your device has no share list, the file is saved in Downloads instead 鈥� upload it to Drive from there.</p>
+    <button type="button" id="bkShare">SAVE BACKUP TO GOOGLE DRIVE</button><button type="button" class="sec" id="bkFile">RESTORE FROM FILE</button><input type="file" id="bkPick" accept=".json,application/json,text/plain" class="hidden">
+    <details style="margin-top:12px"><summary><b>Advanced (optional): automatic Drive sync</b></summary>
+      <p class="note">Works only when the app is opened in Chrome from an https web link (Google blocks sign-in inside most APK apps). Needs your own Google OAuth Client ID.</p>
+      <label>Google OAuth Client ID</label><input id="gid" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
+      <button type="button" id="gConn">CONNECT GOOGLE DRIVE</button><button type="button" class="sec" id="gNow">BACK UP NOW</button>
+      <p class="note" id="gMsg"></p></details>
+    <textarea id="bkText" placeholder="Backup text appears here / paste backup to restore"></textarea>
+    <button type="button" id="bkDl">DOWNLOAD BACKUP FILE</button><button type="button" class="sec" id="bkShow">SHOW BACKUP</button><button type="button" class="sec" id="bkRestore">RESTORE</button>
+    <p class="note" id="bkMsg"></p>
+  </section>
+</main>
+
+<script>
+  const courts=["I AJFCM","II AJFCM","III AJFCM","IV AJFCM","Mobile Court","Excise Court","PDM Court","PSJ Court","ASJ Court","District Court","I ADJ","IV ADJ","VIII ADJ","IX ADJ","POCSO Court","Red Sandal TPT"];
+  const courtTypes=["CC","PRC","SC","IE.SC","Spl.SC","NDPS.SC","POCSO.SC","RS.CC","RS.PRC","RS.SC"];
+  const stages=["Accused Appearance","Accused Examination","LWs Examination","313 Cr.P.C Examination","Arguments","Judgement"];
+  const PRC_TYPES=["PRC","RS.PRC"],SC_TYPES=["SC","IE.SC","Spl.SC","NDPS.SC","POCSO.SC","RS.SC"],AWAIT="Awaiting SC.No:";
+  const PRC_STAGES=["Accused Appearance","For Sureties","For Committal",AWAIT];
+  const SC_STAGES=["Accused Appearance","Engaging Adv","Hearing of Charges","Framing of Charges","Fixing of Schedule","Schedule","LWs Examination","313 Cr.P.C Examination","Arguments","Def. Arguments","Judgement"];
+  const $=id=>document.getElementById(id);
+
+  function populate(id,values){const el=$(id);el.innerHTML='<option value="">Select</option>';values.forEach(v=>el.add(new Option(v,v)))}
+  const SK="policeCourtDiarySettings";
+  let S={theme:"auto",font:100,pin:"",remind:1,last:0,courts:null,types:null,stages:null,gid:"",gconn:0,gfile:"",gfolder:"",gpend:0,glast:0};
+  try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||"{}"))}catch(e){}
+  function saveS(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+  let tok=null,tokExp=0,bkTimer=null,bkBusy=false;
+  function applyS(){const r=document.documentElement;if(S.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme);r.style.fontSize=S.font+"%"}
+  function lists(){if(S.courts)courts.splice(0,courts.length,...S.courts);if(S.types)courtTypes.splice(0,courtTypes.length,...S.types);if(S.stages)stages.splice(0,stages.length,...S.stages)}
+  applyS();lists();
+  populate("court",courts);populate("courtType",courtTypes);populate("stage",stages);
+  function setSel(id,val){const el=$(id);if(val&&![].some.call(el.options,o=>o.value===val))el.add(new Option(val,val));el.value=val||""}
+  const inT=(a,v)=>a.some(x=>String(x).trim().toLowerCase()===String(v||"").trim().toLowerCase());
+  function stageList(t){return inT(PRC_TYPES,t)?PRC_STAGES:inT(SC_TYPES,t)?SC_STAGES:stages}
+  function fillStages(){const el=$("stage"),v=el.value,L=stageList($("courtType").value);populate("stage",L);if(L.indexOf(v)>=0)el.value=v}
+
+  /* Storage */
+  const STORE_KEY="policeCourtDiary";let memoryFallback="[]";
+  function normalize(c){
+    c.accused=(c.accused||[]).map(a=>typeof a==="string"?{name:a,mobile:"",adv:c.advName||"",advMobile:c.advMobile||"",ok:false}:a);
+    c.lws=(c.lws||[]).map(l=>({name:l.name,mobile:l.mobile||"",ok:!!l.ok}));
+    return c;
+  }
+  function loadCases(){let a=[];try{const r=localStorage.getItem(STORE_KEY);a=r?JSON.parse(r):[]}catch(e){try{a=JSON.parse(memoryFallback)}catch(e2){a=[]}}return a.map(normalize)}
+  function saveCases(){const s=JSON.stringify(cases);try{localStorage.setItem(STORE_KEY,s)}catch(e){memoryFallback=s;const m=document.getElementById("bkMsg");if(m)m.textContent="Browser storage is blocked 鈥� data will be lost when you close this page. Copy a backup below."}
+    if(cases.length)queueBackup()}
+  let cases=loadCases(),editingId=null;
+
+  /* Helpers */
+  function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+  function fmtDate(d){if(!d)return"-";const p=d.split("-");return p.length===3?p[2]+"-"+p[1]+"-"+p[0]:d}
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const todayK=()=>iso(new Date());
+  const tel=m=>m?'<a href="tel:'+esc(m)+'">'+esc(m)+'</a>':"鈥�";
+  function parseDate(t){
+    const x=String(t).trim().replace(/[Oo]/g,"0").replace(/[Il|]/g,"1").replace(/[Ss]/g,"5").replace(/B/g,"8").replace(/[Zz]/g,"2").replace(/G/g,"6");
+    if(/[A-Za-z]/.test(x))return"";
+    let m=x.match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4}|\d{2})$/);
+    if(!m){const q=x.replace(/\D/g,"");if(/^(\d{6}|\d{8})$/.test(q))m=[0,q.slice(0,2),q.slice(2,4),q.slice(4)]}
+    if(!m)return"";
+    let y=+m[3];if(y<100)y+=2000;
+    const d=new Date(y,+m[2]-1,+m[1]);
+    if(d.getFullYear()!==y||d.getMonth()!==+m[2]-1||d.getDate()!==+m[1])return"";
+    return iso(d)}
+
+  /* Sorting protocol: Court Name list order -> Court Number Type list order -> year after "/" (oldest first) -> number before "/" */
+  const nrm=v=>String(v==null?"":v).trim().toLowerCase().replace(/\s+/g," ");
+  const idx=(arr,v)=>{const n=nrm(v),i=arr.findIndex(x=>nrm(x)===n);return i<0?arr.length:i};
+  const numParts=s=>{const m=String(s||"").match(/(\d+)\s*\/\s*(\d+)/);if(!m)return[1e9,1e9];let y=+m[2];if(m[2].length<=2)y+=2000;return[+m[1],y]};
+  function cmpCase(a,b){
+    let d=idx(courts,a.court)-idx(courts,b.court);if(d)return d;
+    d=nrm(a.court).localeCompare(nrm(b.court),undefined,{numeric:true});if(d)return d;
+    d=idx(courtTypes,a.courtType)-idx(courtTypes,b.courtType);if(d)return d;
+    d=nrm(a.courtType).localeCompare(nrm(b.courtType),undefined,{numeric:true});if(d)return d;
+    const x=numParts(a.courtNo),y=numParts(b.courtNo);
+    return x[1]-y[1]||x[0]-y[0]||String(a.crimeNo).localeCompare(String(b.crimeNo),undefined,{numeric:true});
+  }
+
+  /* Carry a case forward to its next adjournment date (only after What Work Done is saved) */
+  const cpl=l=>(l||[]).map(x=>({name:x.name,mobile:x.mobile,ok:!!x.ok}));
+  function syncFollow(rec){
+    const f=cases.filter(x=>x.fromId===rec.id)[0];
+    if(rec.nextDate&&rec.nextDate!==rec.date&&rec.workDone){
+      const base={date:rec.nextDate,court:rec.court,courtType:rec.courtType,courtNo:rec.courtNo,crimeNo:rec.crimeNo,plan:rec.nextWork,bw:rec.bw||"",bwText:rec.bwText||""};
+      if(f){const same=!f.todayWork||f.todayWork===f.plan;Object.assign(f,base);if(same)f.todayWork=rec.nextWork;f.lws=cpl(rec.lws);let cur=f,n;while((n=cases.filter(x=>x.fromId===cur.id)[0])){n.lws=cpl(cur.lws);cur=n}}
+      else cases.push(Object.assign({id:String(Date.now())+"f"+Math.random().toString(36).slice(2,6),fromId:rec.id,stage:rec.stage,lws:cpl(rec.lws),todayWork:rec.nextWork,nextDate:"",nextWork:"",accused:rec.accused.map(a=>({name:a.name,mobile:a.mobile,adv:a.adv,advMobile:a.advMobile,ok:false}))},base));
+    }else if(f&&(!f.todayWork||f.todayWork===f.plan)){cases=cases.filter(x=>x!==f)}
+  }
+  (function(){let ch=false;cases.slice().forEach(c=>{if(c.nextDate&&c.workDone&&c.nextDate!==c.date&&!cases.some(x=>x.fromId===c.id||(x.date===c.nextDate&&x.crimeNo===c.crimeNo&&x.court===c.court))){syncFollow(c);ch=true}});if(ch)saveCases()})();
+
+  (function(){let ch=false;cases.forEach(c=>{if(c.fromId&&c.plan&&!c.todayWork){c.todayWork=c.plan;ch=true}if(c.fromId&&!(c.lws&&c.lws.length)){const p=cases.filter(x=>x.id===c.fromId)[0];if(p&&p.lws&&p.lws.length){c.lws=cpl(p.lws);ch=true}}});if(ch)saveCases()})();
+
+  /* Active entry = latest hearing of a case (has no follow-up yet). Older hearings move to History. */
+  const isActive=c=>!cases.some(x=>x.fromId===c.id);
+  /* A case stays on its own date until What Work Done is saved; only then it moves to its next adjournment date */
+  const onDay=k=>cases.filter(c=>c.date===k&&isActive(c)).sort(cmpCase);
+  let histId=null;
+  function showHist(id){histId=id;renderHist();go("hist")}
+  function renderHist(){
+    const c0=cases.filter(x=>x.id===histId)[0];
+    if(!c0){histId=null;return}
+    const key=x=>(x.crimeNo||"").trim().toLowerCase()+"|"+(x.court||"");
+    const list=cases.filter(x=>key(x)===key(c0)).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+    $("histTitle").textContent="History 鈥� Crime No. "+c0.crimeNo+" ("+c0.court+")";
+    $("histList").innerHTML=list.map((x,i)=>'<div class="case"><div class="top"><b>Serial No. '+(i+1)+' :</b><button type="button" class="small" data-act="edit" data-id="'+x.id+'">Edit</button></div>'+
+      '<small>Crime No: '+esc(x.crimeNo)+'</small>'+
+      '<small>'+esc(x.courtType)+' No: '+esc(x.courtNo)+'</small>'+
+      '<small>Date of Adjournment: '+fmtDate(x.date)+'</small>'+
+      '<small>Work Done: '+esc(x.workDone||"鈥�")+'</small>'+
+      '<small>Next Adjournment: '+fmtDate(x.nextDate)+'</small></div>').join("");
+  }
+
+  /* Calendar */
+  const today=new Date();today.setHours(0,0,0,0);
+  let view=new Date(today.getFullYear(),today.getMonth(),1),sel=new Date(today);
+  $("dow").innerHTML=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<div class="dow">'+d+'</div>').join("");
+
+  function renderCal(){
+    $("title").textContent=view.toLocaleString("en-GB",{month:"long",year:"numeric"});
+    const first=new Date(view.getFullYear(),view.getMonth(),1),start=new Date(first);
+    start.setDate(1-((first.getDay()+6)%7));
+    let h="";
+    for(let i=0;i<42;i++){
+      const d=new Date(start);d.setDate(start.getDate()+i);
+      const k=iso(d),n=onDay(k).length;
+      const cls="day"+(d.getMonth()!==view.getMonth()?" out":"")+(k===iso(sel)?" sel":"")+(k===todayK()?" today":"");
+      h+='<button type="button" class="'+cls+'" data-d="'+k+'" aria-label="'+d.toDateString()+(n?", "+n+" pending":"")+'">'+d.getDate()+(n?'<span class="n">'+n+'</span>':"")+'</button>';
+    }
+    $("cal").innerHTML=h;
+    const list=onDay(iso(sel));
+    $("dayList").innerHTML=list.length?list.map(c=>dayCard(c,false)).join(""):'<p class="empty">No cases assigned to this date.</p>';
+  }
+  function renderToday(){
+    const list=onDay(todayK()).filter(c=>!c.workDone);
+    $("todayList").innerHTML=list.length?list.map(c=>dayCard(c,true)).join(""):'<p class="empty">No pending cases for today.</p>';
+  }
+  $("cal").onclick=e=>{const b=e.target.closest(".day");if(!b)return;const p=b.dataset.d.split("-").map(Number);sel=new Date(p[0],p[1]-1,p[2]);if(p[1]-1!==view.getMonth())view=new Date(p[0],p[1]-1,1);renderCal();go("day")};
+  $("prev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal()};
+  $("next").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal()};
+
+  /* Compact card used in Daily Court Diary and Today's Cases (tap opens Edit) */
+  function dayCard(c,isToday){
+    const acc=(c.bw?'<span class="bw">'+esc(c.bw)+': '+esc(c.bwText||"")+'</span>':"")+c.accused.map((a,i)=>'<span><span class="tag'+(a.ok?' on':'')+'">A'+(i+1)+' :</span> '+esc(a.name)+' ('+tel(a.mobile)+') 路 Adv : '+esc(a.adv||"鈥�")+' ('+tel(a.advMobile)+')</span>').join("");
+    const lw=(c.stage==="LWs Examination"&&c.lws&&c.lws.length)?c.lws.map((l,i)=>'<span><span class="tag'+(l.ok?' on':'')+'">LW '+(i+1)+' :</span> '+esc(l.name)+' ('+tel(l.mobile)+')</span>').join(""):"";
+    const tw=c.todayWork?'<span>Today\u2019s work: '+esc(c.todayWork)+'</span>':"";
+    const wd=c.workDone?'<span>Work done: '+esc(c.workDone)+'</span>':"";
+    const nx=(c.nextDate||c.nextWork)?'<span>Next: '+fmtDate(c.nextDate)+(c.nextWork?" 鈥� "+esc(c.nextWork):"")+'</span>':"";
+    const ids='<span class="ids"><b>'+esc(c.court)+'</b><span>'+esc(c.courtType)+' '+esc(c.courtNo)+'</span><span>'+esc(c.crimeNo)+'</span><span>'+fmtDate(c.date)+'</span></span>';
+    const mid=isToday?'<span class="mid"><input class="nx-in" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Next date DD-MM-YYYY" data-id="'+c.id+'" value="'+(c.nextDate?fmtDate(c.nextDate):"")+'"><button type="button" class="nx-ok" data-id="'+c.id+'">OK</button><span class="nx-err" style="color:#c0392b;font-size:.85rem;flex-basis:100%;text-align:center"></span></span>':"";
+    return '<div class="case dc" data-act="open" data-id="'+c.id+'"><div class="top">'+ids+mid+'<span class="badge">'+esc(c.stage)+'</span></div>'+
+      '<div class="cd">'+acc+lw+tw+wd+nx+'</div></div>';
+  }
+  function setNext(id,txt,inp){
+    const c=cases.filter(x=>x.id===id)[0];if(!c)return;
+    const err=t=>{const sp=inp&&inp.parentNode.querySelector(".nx-err");if(sp)sp.textContent=t;if(inp)inp.style.borderColor="#c0392b";msg(t)};
+    if(!String(txt).trim()){err("Write the next adjournment date");return}
+    const d=parseDate(txt);
+    if(!d){err("Date not understood. Write like 25-12-2026");return}
+    if(d===c.date){err("Next date must be different from today");return}
+    c.nextDate=d;c.tdone=true;syncFollow(c);saveCases();refresh();msg("Next date saved: "+fmtDate(d)+". Tap the case and fill What Work Done to finish it.");
+  }
+  document.addEventListener("click",e=>{
+    const o=e.target.closest(".nx-ok");
+    if(o){const i=o.parentNode.querySelector(".nx-in");setNext(o.dataset.id,i.value,i)}
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("nx-in")){e.preventDefault();setNext(e.target.dataset.id,e.target.value,e.target)}});
+
+  document.addEventListener("change",e=>{const t=e.target;if(t.classList&&t.classList.contains("nx-in")&&t.value.trim()&&parseDate(t.value))setNext(t.dataset.id,t.value,t)});
+
+  /* Full card (Case Search) */
+  function caseCard(c){
+    const acc=(c.bw?'<small class="bw">'+esc(c.bw)+': '+esc(c.bwText||"")+'</small>':"")+c.accused.map((a,i)=>'<small><span class="tag'+(a.ok?' on':'')+'">A'+(i+1)+' :</span> '+esc(a.name)+' ('+tel(a.mobile)+') 路 Adv : '+esc(a.adv||"鈥�")+' ('+tel(a.advMobile)+')</small>').join("");
+    const lw=(c.stage==="LWs Examination"&&c.lws&&c.lws.length)?c.lws.map((l,i)=>'<small><span class="tag'+(l.ok?' on':'')+'">LW '+(i+1)+' :</span> '+esc(l.name)+' ('+tel(l.mobile)+')</small>').join(""):"";
+    const nx=(c.nextDate||c.nextWork)?'<small>Next: '+fmtDate(c.nextDate)+(c.nextWork?" 鈥� "+esc(c.nextWork):"")+'</small>':"";
+    const wd=c.workDone?'<small>Work done: '+esc(c.workDone)+'</small>':"";
+    const tw=c.todayWork?'<small>Today\u2019s work: '+esc(c.todayWork)+'</small>':"";
+    return '<div class="case dc" data-act="open" data-id="'+c.id+'"><div class="top"><b>'+esc(c.court)+'</b><span class="badge">'+esc(c.stage)+'</span></div>'+
+    '<small>Court Number: '+esc(c.courtType)+' '+esc(c.courtNo)+' 路 Crime No. '+esc(c.crimeNo)+' 路 Adjournment '+fmtDate(c.date)+'</small>'+
+    acc+lw+tw+wd+nx+
+    '<div><button type="button" class="small" data-act="edit" data-id="'+c.id+'">Edit</button><button type="button" class="small sec" data-act="hist" data-id="'+c.id+'">History</button><button type="button" class="small remove" data-act="del" data-id="'+c.id+'">Delete</button></div></div>';
+  }
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-act]");if(!b)return;
+    if(b.dataset.act==="open"){if(!e.target.closest("a,input,button,select,textarea,.mid"))editCase(b.dataset.id);return}
+    if(b.dataset.act==="hist")showHist(b.dataset.id);
+    else if(b.dataset.act==="edit")editCase(b.dataset.id);
+    else if(b.dataset.act==="del"){
+      if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Tap again to delete";return}
+      cases=cases.filter(c=>c.id!==b.dataset.id);saveCases();refresh();
+    }
+  });
+
+  /* Search */
+  function runSearch(){
+    const q=$("q").value.trim().toLowerCase(),f=$("by").value;
+    if(!q){$("results").innerHTML="";return}
+    const hay=c=>f==="word"?allText(c):f==="courtNo"?c.courtType+" "+c.courtNo:String(c[f]||"");
+    const r=cases.filter(c=>hay(c).toLowerCase().indexOf(q)!==-1).sort(cmpCase);
+    $("results").innerHTML=r.length?r.map(caseCard).join(""):'<p class="empty" style="margin-top:12px">No matching cases found.</p>';
+  }
+  $("go").onclick=runSearch;
+  $("clr").onclick=()=>{$("q").value="";$("results").innerHTML=""};
+  $("q").addEventListener("keydown",e=>{if(e.key==="Enter")runSearch()});
+  $("by").onchange=()=>{$("q").placeholder=$("by").value==="word"?"Enter word":"Enter number"};
+  function refresh(){renderCal();renderToday();runSearch();if(histId)renderHist()}
+
+  /* Court number auto display */
+  function updCN(){const t=$("courtType").value,n=$("courtNo").value.trim();$("cnDisp").textContent=(t||n)?(t+" "+n).trim():"鈥�"}
+  $("courtType").addEventListener("change",updCN);$("courtNo").addEventListener("input",updCN);
+  $("courtType").addEventListener("change",()=>{fillStages();toggleLW()});
+  SC_TYPES.forEach(t=>$("scType").add(new Option(t,t)));
+  $("scOk").onclick=()=>{const n=$("scNo").value.trim();if(!n){$("formMsg").textContent="Enter the new SC number.";return}
+    setSel("courtType",$("scType").value);$("courtNo").value=n;$("scNo").value="";fillStages();updCN();toggleLW();
+    $("formMsg").textContent="Updated to "+$("courtType").value+" "+n+". Now choose the stage and tap UPDATE CASE."};
+  $("bw").onchange=()=>$("bwBox").classList.toggle("hidden",!$("bw").value);
+
+  /* Accused / LW rows */
+  const mob=(cls,ph,v)=>'<div class="box"><input class="'+cls+'" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="10 digit mobile number" placeholder="'+ph+'" value="'+esc(v)+'"></div>';
+  function addAccused(a){
+    a=a||{};const d=document.createElement("div");d.className="prow acc";
+    d.innerHTML='<div class="box"><span class="tag'+(a.ok?' on':'')+'"></span><input class="a-name" placeholder="Accused name" value="'+esc(a.name)+'"></div>'+
+    mob("a-mob","Mobile (10 digits)",a.mobile)+
+    '<div class="box"><span class="adv">Adv :</span><input class="a-adv" placeholder="Advocate name" value="'+esc(a.adv)+'"></div>'+
+    mob("a-advmob","Adv mobile (10 digits)",a.advMobile)+
+    '<button type="button" class="tick'+(a.ok?' on':'')+'" aria-pressed="'+!!a.ok+'" title="Mark">鉁�</button><button type="button" class="remove small x">X</button>';
+    $("accusedList").appendChild(d);renumber();
+  }
+  function addLW(l){
+    l=l||{};const d=document.createElement("div");d.className="prow lw";
+    d.innerHTML='<div class="box"><span class="tag'+(l.ok?' on':'')+'"></span><input class="l-name" placeholder="LW name" value="'+esc(l.name)+'"></div>'+
+    mob("l-mob","Mobile (10 digits)",l.mobile)+
+    '<button type="button" class="tick'+(l.ok?' on':'')+'" aria-pressed="'+!!l.ok+'" title="Mark">鉁�</button><button type="button" class="remove small x">X</button>';
+    $("lwList").appendChild(d);renumber();
+  }
+  function renumber(){
+    document.querySelectorAll("#accusedList .prow").forEach((r,i)=>r.querySelector(".tag").textContent="A"+(i+1)+" :");
+    document.querySelectorAll("#lwList .prow").forEach((r,i)=>r.querySelector(".tag").textContent="LW "+(i+1)+" :");
+  }
+  function listClick(e){
+    const row=e.target.closest(".prow");if(!row)return;
+    const t=e.target.closest(".tick");
+    if(t){const on=t.classList.toggle("on");t.setAttribute("aria-pressed",on);row.querySelector(".tag").classList.toggle("on",on);return}
+    if(e.target.closest(".x")){
+      const list=row.parentNode;
+      if(list.id==="accusedList"&&list.children.length===1){row.querySelectorAll("input").forEach(i=>i.value="");row.querySelector(".tick").classList.remove("on");row.querySelector(".tag").classList.remove("on")}
+      else row.remove();
+      renumber();
+    }
+  }
+  $("accusedList").addEventListener("click",listClick);$("lwList").addEventListener("click",listClick);
+  $("addAcc").onclick=()=>addAccused();
+  $("addLw").onclick=()=>addLW();
+  document.addEventListener("input",e=>{if(e.target.matches(".a-mob,.a-advmob,.l-mob"))e.target.value=e.target.value.replace(/\D/g,"").slice(0,10)});
+
+  function toggleLW(){
+    const show=$("stage").value==="LWs Examination";
+    $("lwSection").classList.toggle("hidden",!show);
+    if(show&&$("lwList").children.length===0)addLW();
+    const aw=$("stage").value===AWAIT;
+    $("nextDate").parentNode.classList.toggle("hidden",aw);
+    $("scUpd").classList.toggle("hidden",!(aw&&editingId));
+    if(aw)$("nextDate").value="";
+  }
+
+  /* Form */
+  function resetExtras(){
+    populate("stage",stages);$("bwBox").classList.add("hidden");
+    $("accusedList").innerHTML="";$("lwList").innerHTML="";addAccused();toggleLW();updCN();
+    editingId=null;$("formTitle").textContent="New Case Entry";$("saveBtn").textContent="SAVE CASE";$("formMsg").textContent="";$("editActs").classList.add("hidden");
+  }
+  function openForm(){go("form")}
+  function closeForm(){$("caseForm").reset();goBack()}
+  $("caseForm").addEventListener("reset",()=>setTimeout(resetExtras,0));
+  $("addBtn").onclick=()=>{$("caseForm").reset();setTimeout(()=>{$("date").value=iso(sel);openForm()},0)};
+  $("cancelBtn").onclick=closeForm;
+
+  $("caseForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    const accused=[].map.call(document.querySelectorAll("#accusedList .prow"),r=>({
+      name:r.querySelector(".a-name").value.trim(),mobile:r.querySelector(".a-mob").value,
+      adv:r.querySelector(".a-adv").value.trim(),advMobile:r.querySelector(".a-advmob").value,
+      ok:r.querySelector(".tick").classList.contains("on")})).filter(a=>a.name);
+    if(!accused.length){$("formMsg").textContent="Enter at least one accused name.";return}
+    let nd="";const ndt=$("nextDate").value.trim();if(ndt){nd=parseDate(ndt);if(!nd){$("formMsg").textContent="Next date not understood. Write like 25-12-2026";return}}
+    const lws=[].map.call(document.querySelectorAll("#lwList .prow"),r=>({
+      name:r.querySelector(".l-name").value.trim(),mobile:r.querySelector(".l-mob").value,
+      ok:r.querySelector(".tick").classList.contains("on")})).filter(l=>l.name);
+    const rec={id:editingId||String(Date.now()),date:$("date").value,court:$("court").value,courtType:$("courtType").value,courtNo:$("courtNo").value.trim(),crimeNo:$("crimeNo").value.trim(),stage:$("stage").value,accused:accused,lws:lws,todayWork:$("todayWork").value.trim(),workDone:$("workDone").value.trim(),nextDate:nd,nextWork:$("nextWork").value.trim(),bw:$("bw").value,bwText:$("bw").value?$("bwText").value.trim():""};
+    const old=editingId?cases.filter(x=>x.id===editingId)[0]:null;
+    if(old){if(old.fromId)rec.fromId=old.fromId;if(old.plan)rec.plan=old.plan;if(old.tdone)rec.tdone=true}
+    if(editingId){for(let k=0;k<cases.length;k++){if(cases[k].id===editingId){cases[k]=rec;break}}}else cases.push(rec);
+    syncFollow(rec);
+    saveCases();
+    /* calendar moves to the next adjournment date only after What Work Done is saved */
+    if(rec.nextDate&&!rec.workDone)msg("Next date saved. The case moves to "+fmtDate(rec.nextDate)+" after What Work Done is saved.");
+    const p=((rec.workDone&&rec.nextDate)?rec.nextDate:rec.date).split("-").map(Number);sel=new Date(p[0],p[1]-1,p[2]);view=new Date(p[0],p[1]-1,1);
+    $("caseForm").reset();refresh();stack=["home","calendar"];go("day");
+  });
+
+  function editCase(id){
+    const c=cases.filter(x=>x.id===id)[0];if(!c)return;
+    editingId=id;
+    $("date").value=c.date||"";setSel("court",c.court);setSel("courtType",c.courtType);populate("stage",stageList(c.courtType));setSel("stage",c.stage);setSel("bw",c.bw);$("bwText").value=c.bwText||"";$("bwBox").classList.toggle("hidden",!c.bw);$("nextDate").value=c.nextDate?fmtDate(c.nextDate):"";
+    ["courtNo","crimeNo","todayWork","workDone","nextWork"].forEach(k=>{$(k).value=c[k]||""});
+    $("accusedList").innerHTML="";(c.accused.length?c.accused:[{}]).forEach(a=>addAccused(a));
+    $("lwList").innerHTML="";(c.lws||[]).forEach(l=>addLW(l));
+    toggleLW();updCN();
+    editingId=id;$("formTitle").textContent="Edit Case";$("saveBtn").textContent="UPDATE CASE";
+    $("editActs").classList.remove("hidden");$("fDel").dataset.s="";$("fDel").textContent="Delete";
+    openForm();
+  }
+  $("fHist").onclick=()=>{if(editingId)showHist(editingId)};
+  $("fDel").onclick=function(){
+    if(!editingId)return;
+    if(!this.dataset.s){this.dataset.s="1";this.textContent="Tap again";return}
+    const id=editingId;this.dataset.s="";this.textContent="Delete";
+    cases=cases.filter(c=>c.id!==id);saveCases();$("caseForm").reset();histId=null;refresh();
+    stack=["home","calendar"];go("day");
+  };
+
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  $("bkShow").onclick=()=>{$("bkText").value=JSON.stringify(cases);$("bkMsg").textContent=cases.length+" case(s) in backup. Select all and copy."};
+  $("bkRestore").onclick=()=>{
+    let a;try{a=JSON.parse($("bkText").value)}catch(e){$("bkMsg").textContent="Invalid backup text.";return}
+    if(!Array.isArray(a)){$("bkMsg").textContent="Invalid backup text.";return}
+    const ids=new Set(cases.map(c=>c.id));let n=0;
+    a.forEach(c=>{if(c&&c.id&&!ids.has(c.id)){cases.push(normalize(c));n++}});
+    saveCases();refresh();$("bkMsg").textContent="Restored "+n+" new case(s).";
+  };
+  $("histClose").onclick=()=>{histId=null;goBack()};
+
+  /* ===== Navigation (with forward stack for swipe gestures) ===== */
+  const sec=e=>$(e).closest("section");
+  const PAGES={home:()=>[$("home")],calendar:()=>[sec("prev")],day:()=>[$("dayCard")],today:()=>[$("todayCard")],form:()=>[$("formCard")],search:()=>[sec("by")],hist:()=>[$("histCard")],details:()=>[$("detCard")],word:()=>[$("wordCard")],attend:()=>[$("attCard")],backup:()=>[sec("bkText")],settings:()=>[$("setCard")],reminder:()=>[$("remCard")],remnew:()=>[$("remNew")]};
+  const TITLES={reminder:"Reminder",remnew:"New Reminder",search:"Case Search",hist:"History",details:"Case Details",word:"Word 鈥� Monthly Report",attend:"Attendance 鈥� Monthly",backup:"Backup",settings:"Settings"};
+  let stack=["home"],fwd=[];
+  function titleFor(top){
+    if(top==="day")return"Daily Court Diary 鈥� "+fmtDate(iso(sel));
+    if(top==="today")return"Today\u2019s Cases 鈥� "+fmtDate(todayK());
+    if(top==="form")return"Police Court Diary 鈥� "+fmtDate($("date").value||iso(sel));
+    return TITLES[top]||"Police Court Diary";
+  }
+  function render(){
+    const top=stack[stack.length-1],show=PAGES[top]();
+    document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",show.indexOf(s)<0));
+    $("navbar").classList.toggle("hidden",top==="home");
+    document.body.classList.toggle("wide",top==="day"||top==="today");
+    $("hTitle").textContent=titleFor(top);
+    if(top==="home")homeInfo();if(top==="reminder")renderRem();if(top==="details")fillDet();if(top==="word")fillWord();if(top==="attend")fillAtt();if(top==="settings")fillSet();if(top==="calendar"||top==="day")renderCal();if(top==="today")renderToday();if(top==="backup"){$("gid").value=S.gid||"";gstatus()}
+    if(stack.length>1)try{ensureBuf()}catch(e){}
+    window.scrollTo(0,0);
+  }
+  function go(p){stack.push(p);fwd=[];render()}
+  function goBack(){if(stack.length>1)fwd.push(stack.pop());render()}
+  function goFwd(){while(fwd.length){const p=fwd.pop();if(p==="hist"&&!histId)continue;stack.push(p);render();return}}
+  $("backBtn").onclick=goBack;$("homeBtn").onclick=()=>{stack=["home"];fwd=[];render()};
+  document.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>go(b.dataset.pg));
+  const msg=t=>{$("toast").textContent=t;setTimeout(()=>{$("toast").textContent=""},6000)};
+  function homeInfo(){$("bkAsk").classList.toggle("hidden",!(cases.length&&S.remind>0&&Date.now()-S.last>S.remind*864e5));let m="Version 10 路 "+cases.filter(c=>isActive(c)).length+" active case(s), "+cases.length+" hearing(s) saved.";if(S.remind>0&&Date.now()-S.last>S.remind*864e5)m+=" 鈿� Backup due 鈥� open Backup.";$("homeInfo").textContent=m}
+  const allText=c=>[c.court,c.courtType,c.courtNo,c.crimeNo,c.stage,c.todayWork,c.workDone,c.nextWork,c.bw,c.bwText,c.date,fmtDate(c.date),c.nextDate,fmtDate(c.nextDate)].concat((c.accused||[]).map(a=>[a.name,a.mobile,a.adv,a.advMobile].join(" ")),(c.lws||[]).map(l=>l.name+" "+l.mobile)).join(" ");
+
+  /* ===== Swipe gestures (finger only) and Stylus (pen) mode ===== */
+  let sx=0,sy=0,st=0,sok=false;
+  document.addEventListener("pointerdown",e=>{document.body.classList.toggle("pen",e.pointerType==="pen")});
+  document.addEventListener("pointermove",e=>{if(e.pointerType==="pen")document.body.classList.add("pen")},{passive:true});
+  document.addEventListener("touchstart",e=>{
+    const t=e.changedTouches[0];
+    sok=e.touches.length===1&&t.touchType!=="stylus"&&!e.target.closest("input,textarea,select");
+    sx=t.clientX;sy=t.clientY;st=Date.now();
+  },{passive:true});
+  document.addEventListener("touchend",e=>{
+    if(!sok)return;sok=false;
+    if(!$("lock").classList.contains("hidden"))return;
+    const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Date.now()-st<1000&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx>0){if(stack.length>1)goBack()}else goFwd()}
+  },{passive:true});
+  document.addEventListener("touchcancel",()=>{sok=false},{passive:true});
+
+  /* ===== System back / edge-swipe: go to previous app page instead of closing the app ===== */
+  function ensureBuf(){if(!history.state||history.state.pcd!==1)history.pushState({pcd:1},"")}
+  try{history.replaceState({pcd:0},"")}catch(e){}
+  addEventListener("popstate",()=>{
+    if(!$("lock").classList.contains("hidden"))return;
+    if(stack.length>1){goBack();if(stack.length>1)ensureBuf()}
+  });
+
+  /* ===== Word (.docx) writer ===== */
+  function crc32(b){const t=crc32.t||(crc32.t=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0}));let r=-1;for(let i=0;i<b.length;i++)r=t[(r^b[i])&255]^(r>>>8);return(r^-1)>>>0}
+  function zip(files){
+    const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+    files.forEach(([n,s])=>{const nb=enc.encode(n),d=enc.encode(s),crc=crc32(d);
+      const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);
+      parts.push(new Uint8Array(h.buffer),nb,d);
+      const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+      cd.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+d.length});
+    const cs=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+    return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+  }
+  const xe=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const wp=(t,b,sz)=>`<w:p><w:r><w:rPr>${b?"<w:b/>":""}${sz?`<w:sz w:val="${sz}"/>`:""}</w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r></w:p>`;
+  const XM=String.fromCharCode(120,109,108),CTN=["[Content_","Types]",".",XM].join(""),DOCN=["word/","document",".",XM].join("");
+  function docx(title,head,rows,w){
+    const cell=(t,b,i)=>`<w:tc><w:tcPr><w:tcW w:w="${w[i]}" w:type="dxa"/></w:tcPr>${String(t).split("\n").map(l=>wp(l,b)).join("")}</w:tc>`;
+    const tr=(r,b)=>`<w:tr>${r.map((t,i)=>cell(t,b,i)).join("")}</w:tr>`;
+    const bd=["top","left","bottom","right","insideH","insideV"].map(k=>`<w:${k} w:val="single" w:sz="4" w:color="000000"/>`).join("");
+    const body=wp(title,true,32)+`<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${bd}</w:tblBorders></w:tblPr><w:tblGrid>${w.map(x=>`<w:gridCol w:w="${x}"/>`).join("")}</w:tblGrid>${tr(head,true)}${rows.map(r=>tr(r)).join("")}</w:tbl><w:p/>`;
+    const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    return zip([[CTN,X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/'+DOCN+'" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+      ["_rels/.rels",X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="'+DOCN+'"/></Relationships>'],
+      [DOCN,X+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000"/></w:sectPr></w:body></w:document>`]]);
+  }
+  const toB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(",")[1]||"");f.readAsDataURL(b)});
+  const mimeOf=(n,b)=>b.type||(/\.docx$/.test(n)?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":"application/json");
+  let SHARE=false;
+  async function shareFile(data,name){
+    if(window.AndroidBridge){
+      const b=data instanceof Blob?data:new Blob([data],{type:"application/json"});
+      const ok=AndroidBridge.shareFile(name,await toB64(b),mimeOf(name,b));
+      if(!ok)msg("Could not open the share list.");
+      return ok;
+    }
+    const type=/\.docx$/.test(name)?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":"application/json";
+    const blob=data instanceof Blob?data:new Blob([data],{type:type});
+    try{
+      const f=new File([blob],name,{type:blob.type||type});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}
+    }catch(e){if(e&&e.name==="AbortError")return false}
+    msg("Share list not available here 鈥� file saved in Downloads. Upload it to Google Drive from there.");
+    return dl(data,name);
+  }
+  async function dl(data,name){
+    if(SHARE){SHARE=false;return shareFile(data,name)}
+    if(window.AndroidBridge){
+      const b=data instanceof Blob?data:new Blob([data],{type:"application/json"});
+      const ok=AndroidBridge.saveFile(name,await toB64(b),mimeOf(name,b));
+      if(!ok)msg("Could not save the file.");
+      if(ok&&/\.docx$/.test(name))driveDoc(data,name);
+      return ok;
+    }
+    let ok=false;
+    try{
+      const d=(window.claude&&window.claude.use)?await window.claude.use("downloads"):null;
+      if(!d){const bl=data instanceof Blob?data:new Blob([data]),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+      else await d.save({filename:name,data:data});
+      ok=true;
+    }catch(e){if(!e||e.code!=="declined")msg("Could not save the file ("+((e&&e.code)||"error")+").")}
+    if(ok&&/\.docx$/.test(name))driveDoc(data,name);
+    return ok;
+  }
+
+  /* Accused / advocate / LW text with mobile numbers (for Word files) */
+  const accTxt=c=>c.accused.map((a,i)=>"A"+(i+1)+": "+a.name+(a.mobile?" ("+a.mobile+")":"")+(a.adv?"\nAdv: "+a.adv+(a.advMobile?" ("+a.advMobile+")":""):"")).concat(c.stage==="LWs Examination"?(c.lws||[]).map((l,i)=>"LW"+(i+1)+": "+l.name+(l.mobile?" ("+l.mobile+")":"")):[]).join("\n");
+  const accHtml=c=>esc(accTxt(c)).replace(/\n/g,"<br>");
+
+  /* ===== Case Details (by stage) ===== */
+  function fillDet(){const s=$("detStage"),v=s.value;s.innerHTML='<option value="">Select stage</option>';[...new Set(stages.concat(PRC_STAGES,SC_STAGES))].forEach(x=>s.add(new Option(x,x)));s.value=v;showDet()}
+  const accOnly=c=>c.accused.map((a,i)=>"A"+(i+1)+": "+a.name+(a.mobile?" ("+a.mobile+")":"")+(a.adv?"\nAdv: "+a.adv+(a.advMobile?" ("+a.advMobile+")":""):"")).join("\n");
+  const lwOnly=c=>(c.lws||[]).map((l,i)=>"LW"+(i+1)+": "+l.name+(l.mobile?" ("+l.mobile+")":"")).join("\n");
+  function showDet(){
+    const st=$("detStage").value,o=$("detOut");if(!st){o.innerHTML="";return}
+    const isLW=st==="LWs Examination";
+    const r=cases.filter(c=>isActive(c)&&c.stage===st).sort(cmpCase);
+    o.innerHTML=r.length?'<button type="button" id="detDl">DOWNLOAD WORD</button><button type="button" class="sec" id="detSh">SAVE TO GOOGLE DRIVE</button>'+r.map((c,i)=>'<div class="case dc" data-act="open" data-id="'+c.id+'"><b>Serial No. '+(i+1)+' :</b><small>Crime No: '+esc(c.crimeNo)+' 路 '+esc(c.courtType)+' No: '+esc(c.courtNo)+' 路 '+esc(c.court)+'</small>'+(c.bw?'<small class="bw">'+esc(c.bw)+': '+esc(c.bwText||"")+'</small>':"")+'<small>'+esc(accOnly(c)).replace(/\n/g,"<br>")+'</small>'+(isLW?'<small>'+esc(lwOnly(c)).replace(/\n/g,"<br>")+'</small>':"")+'<small>Adjournment: '+fmtDate(c.date)+'</small></div>').join(""):'<p class="empty" style="margin-top:12px">No cases in this stage.</p>';
+    if(r.length)$("detDl").onclick=()=>dl(docx(st,isLW?["Serial No.","Crime No.","Court No.","Accused details","LWs 鈥� details of listed witnesses"]:["Serial No.","Crime No.","Court No.","Accused details"],r.map((c,i)=>isLW?[i+1,c.crimeNo,c.courtType+" "+c.courtNo,accOnly(c),lwOnly(c)]:[i+1,c.crimeNo,c.courtType+" "+c.courtNo,accOnly(c)]),isLW?[800,1500,1500,3100,3000]:[800,1700,1800,5600]),"CaseDetails-"+st.replace(/[^\w]+/g,"-")+".docx");
+    wireSh();
+  }
+  $("detStage").onchange=showDet;
+  function wireSh(){[["detDl","detSh"],["wordDl","wordSh"]].forEach(([d,h])=>{const D=$(d),H=$(h);if(D&&H)H.onclick=()=>{SHARE=true;D.click()}})}
+
+  /* ===== Word (monthly): only the last entered Work Done of each case ===== */
+  const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const monthKey=d=>{const p=(d||"").split("-");return p.length===3?p[0]+"-"+p[1]:""};
+  function monthRows(k){
+    const m={};
+    cases.filter(c=>monthKey(c.date)===k).sort((a,b)=>(a.date||"").localeCompare(b.date||"")).forEach(c=>{
+      const key=(c.court||"")+"|"+String(c.crimeNo||"").trim().toLowerCase();
+      if(c.workDone||!m[key]||!m[key].workDone)m[key]=c;
+    });
+    return Object.keys(m).map(x=>m[x]).sort(cmpCase);
+  }
+  function fillWord(){const s=$("wordMonth"),v=s.value,ks=[...new Set(cases.map(c=>monthKey(c.date)).filter(Boolean))].sort().reverse();s.innerHTML='<option value="">Select month</option>';ks.forEach(k=>{const p=k.split("-");s.add(new Option(MN[+p[1]-1]+"-"+p[0],k))});s.value=v;showWord()}
+  function showWord(){
+    const k=$("wordMonth").value,o=$("wordOut");if(!k){o.innerHTML="";return}
+    const lab=$("wordMonth").selectedOptions[0].text,r=monthRows(k);
+    o.innerHTML='<button type="button" id="wordDl">DOWNLOAD WORD</button><button type="button" class="sec" id="wordSh">SAVE TO GOOGLE DRIVE</button>'+r.map(c=>'<div class="case"><b>Cr.No: '+esc(c.crimeNo)+'</b> <span class="badge">'+fmtDate(c.date)+'</span><small>'+accHtml(c)+'</small><small>Work done: '+esc(c.workDone||"鈥�")+'</small></div>').join("");
+    $("wordDl").onclick=()=>dl(docx(lab,["S.No","Cr.No:","Accused / Mobile","Work done"],r.map((c,i)=>[i+1,c.crimeNo+"\n("+fmtDate(c.date)+")",accTxt(c),c.workDone||""]),[500,1500,3400,4500]),"Work-"+lab+".docx");
+    wireSh();
+  }
+  $("wordMonth").onchange=showWord;
+
+  /* ===== Attendance: accused / witnesses ticked present, per month ===== */
+  function fillAtt(){const s=$("attMonth"),v=s.value,ks=[...new Set(cases.map(c=>monthKey(c.date)).filter(Boolean))].sort().reverse();s.innerHTML='<option value="">Select month</option>';ks.forEach(k=>{const p=k.split("-");s.add(new Option(MN[+p[1]-1]+"-"+p[0],k))});s.value=v;showAtt()}
+  function showAtt(){
+    const k=$("attMonth").value,o=$("attOut");if(!k){o.innerHTML="";return}
+    let na=0,nl=0;const rows=[];
+    cases.filter(c=>monthKey(c.date)===k).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||cmpCase(a,b)).forEach(c=>{
+      const pa=c.accused.filter(a=>a.ok),pl=c.stage==="LWs Examination"?(c.lws||[]).filter(l=>l.ok):[];
+      if(!pa.length&&!pl.length)return;
+      na+=pa.length;nl+=pl.length;rows.push({c:c,pa:pa,pl:pl});
+    });
+    o.innerHTML='<div class="case"><b>Accused present: '+na+'</b><small><b>Witnesses present: '+nl+'</b></small></div>'+
+      (rows.length?rows.map(r=>'<div class="case dc" data-act="open" data-id="'+r.c.id+'"><b>'+fmtDate(r.c.date)+'</b> <span class="badge">'+esc(r.c.stage)+'</span><small>'+esc(r.c.court)+' 路 '+esc(r.c.courtType)+' '+esc(r.c.courtNo)+' 路 Crime No. '+esc(r.c.crimeNo)+'</small>'+
+        (r.pa.length?'<small>Accused present ('+r.pa.length+'): '+r.pa.map(a=>esc(a.name)).join(", ")+'</small>':"")+
+        (r.pl.length?'<small>Witnesses present ('+r.pl.length+'): '+r.pl.map(l=>esc(l.name)).join(", ")+'</small>':"")+'</div>').join(""):'<p class="empty" style="margin-top:12px">No one is ticked present in this month.</p>');
+  }
+  $("attMonth").onchange=showAtt;
+
+  /* ===== Google Drive (automatic backup + Word copies) ===== */
+  function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+  async function getToken(interactive){
+    if(tok&&Date.now()<tokExp-60000)return tok;
+    if(!S.gid||!navigator.onLine)return null;
+    try{await loadGIS()}catch(e){return null}
+    return Promise.race([new Promise(res=>{
+      try{
+        const c=google.accounts.oauth2.initTokenClient({client_id:S.gid,scope:"https://www.googleapis.com/auth/drive.file",
+          callback:r=>{if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+(r.expires_in||3600)*1000;if(!S.gconn){S.gconn=1;saveS()}res(tok)}else res(null)},
+          error_callback:()=>res(null)});
+        c.requestAccessToken({prompt:interactive?"consent":""});
+      }catch(e){res(null)}
+    }),new Promise(res=>setTimeout(()=>res(null),interactive?120000:15000))]);
+  }
+  async function ensureFolder(t){
+    if(S.gfolder)return S.gfolder;
+    const r=await fetch("https://www.googleapis.com/drive/v3/files?fields=id",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({name:"Police Court Diary",mimeType:"application/vnd.google-apps.folder"})});
+    if(!r.ok)throw 0;S.gfolder=(await r.json()).id;saveS();return S.gfolder;
+  }
+  async function upl(name,mime,data,id){
+    const t=await getToken(false);if(!t)throw 0;
+    const meta=id?{name:name}:{name:name,parents:[await ensureFolder(t)]};
+    const b="pcd"+Date.now();
+    const body=new Blob(["--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: "+mime+"\r\n\r\n",data,"\r\n--"+b+"--"],{type:"multipart/related; boundary="+b});
+    const r=await fetch("https://www.googleapis.com/upload/drive/v3/files"+(id?"/"+id:"")+"?uploadType=multipart&fields=id",{method:id?"PATCH":"POST",headers:{Authorization:"Bearer "+t},body:body});
+    if(r.status===404&&id)return upl(name,mime,data,null);
+    if(!r.ok)throw 0;
+    return(await r.json()).id;
+  }
+  function queueBackup(d){if(!S.gconn)return;clearTimeout(bkTimer);bkTimer=setTimeout(driveBackup,d||4000)}
+  async function driveBackup(){
+    if(!S.gconn||bkBusy||!cases.length)return;
+    if(!navigator.onLine){S.gpend=1;saveS();return}
+    bkBusy=true;
+    try{
+      const id=await upl("PoliceCourtDiary-backup"+String.fromCharCode(46,106,115,111,110),"application/json",JSON.stringify(cases),S.gfile);
+      S.gfile=id;S.gpend=0;S.glast=Date.now();saveS();
+    }catch(e){S.gpend=1;saveS()}
+    finally{bkBusy=false;gstatus()}
+  }
+  async function driveDoc(b,name){
+    if(!S.gconn)return;
+    if(!navigator.onLine){msg("Offline 鈥� Word file not copied to Google Drive");return}
+    try{await upl(name,b.type||"application/octet-stream",b,null);msg("Word file saved to Google Drive")}catch(e){msg("Google Drive copy failed")}
+  }
+  function gstatus(){
+    const m=$("gMsg");if(!m)return;
+    m.textContent=(S.gid&&S.gconn)?("Google Drive connected."+(S.glast?" Last backup: "+new Date(S.glast).toLocaleString("en-GB")+".":"")+(S.gpend?" Backup pending 鈥� will retry when online / when the app opens.":"")):"Not connected to Google Drive.";
+  }
+  $("gConn").onclick=async()=>{
+    const v=$("gid").value.trim();if(v){S.gid=v;saveS()}
+    if(!S.gid){$("gMsg").textContent="Enter your Google OAuth Client ID first.";return}
+    $("gMsg").textContent="Connecting鈥�";
+    const t=await getToken(true);
+    if(t){S.gconn=1;saveS();$("gMsg").textContent="Connected. Backing up鈥�";driveBackup()}else $("gMsg").textContent="Could not connect. Check Client ID, authorised origin and internet.";
+  };
+  $("gNow").onclick=async()=>{if(!S.gconn){$("gMsg").textContent="Connect Google Drive first.";return}$("gMsg").textContent="Backing up鈥�";await driveBackup()};
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)driveBackup()});
+  addEventListener("pagehide",driveBackup);
+  addEventListener("online",()=>{if(S.gpend)driveBackup()});
+  if(S.gconn)queueBackup(3000);
+
+  /* ===== Backup: share to Drive / restore from file ===== */
+  $("bkShare").onclick=async()=>{if(await shareFile(JSON.stringify(cases),"PoliceCourtDiary-backup"+String.fromCharCode(46,106,115,111,110))){S.last=Date.now();saveS();$("bkMsg").textContent="Backup shared / saved."}};
+  $("bkFile").onclick=()=>$("bkPick").click();
+  $("bkPick").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{$("bkText").value=await f.text();$("bkRestore").click()}catch(x){$("bkMsg").textContent="Could not read that file."}e.target.value=""};
+
+  $("bkAskBtn").onclick=()=>$("bkShare").click();
+
+  /* ===== Backup download ===== */
+  $("bkDl").onclick=async()=>{if(await dl(JSON.stringify(cases),"PoliceCourtDiary-backup-"+iso(new Date())+".json")){S.last=Date.now();saveS();$("bkMsg").textContent="Backup file saved."}};
+
+  /* ===== Settings & lock ===== */
+  const lines=t=>t.split("\n").map(x=>x.trim()).filter(Boolean),LL=id=>{const a=lines($(id).value);return a.length?a:null};
+  async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("pcd:"+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  function fillSet(){$("sTheme").value=S.theme;$("sFont").value=String(S.font);$("sRemind").value=String(S.remind);$("sCourts").value=courts.join("\n");$("sTypes").value=courtTypes.join("\n");$("sStages").value=stages.join("\n");$("sPin").value="";$("sMsg").textContent=S.pin?"App lock is ON.":"App lock is OFF."}
+  $("sSave").onclick=async()=>{
+    const pin=$("sPin").value.trim();if(pin&&!/^\d{4,8}$/.test(pin)){$("sMsg").textContent="PIN must be 4鈥�8 digits.";return}
+    S.theme=$("sTheme").value;S.font=+$("sFont").value;S.remind=+$("sRemind").value;S.courts=LL("sCourts");S.types=LL("sTypes");S.stages=LL("sStages");
+    if(pin)S.pin=await sha(pin);
+    saveS();applyS();lists();populate("court",courts);populate("courtType",courtTypes);populate("stage",stages);
+    $("sMsg").textContent="Settings saved."+(pin?" PIN set.":"");
+  };
+  $("sNoPin").onclick=()=>{S.pin="";saveS();$("sMsg").textContent="App lock removed."};
+  $("sWipe").onclick=()=>{const b=$("sWipe");if(!b.dataset.s){b.dataset.s="1";b.textContent="TAP AGAIN TO ERASE EVERYTHING";return}
+    cases=[];saveCases();b.dataset.s="";b.textContent="ERASE ALL DATA";$("sMsg").textContent="All case data erased."};
+  $("lockGo").onclick=async()=>{if(await sha($("lockPin").value)===S.pin){$("lock").classList.add("hidden");$("lockPin").value="";$("lockMsg").textContent=""}else $("lockMsg").textContent="Wrong PIN."};
+  $("lockPin").addEventListener("keydown",e=>{if(e.key==="Enter")$("lockGo").click()});
+  if(S.pin)$("lock").classList.remove("hidden");
+
+  /* ===== Reminders ===== */
+  const RK="policeCourtDiaryReminders";let REM=[];try{REM=JSON.parse(localStorage.getItem(RK)||"[]")}catch(e){}
+  function pushRem(){try{if(window.AndroidBridge&&AndroidBridge.setReminders)AndroidBridge.setReminders(JSON.stringify(REM))}catch(e){}}
+  function saveRem(){try{localStorage.setItem(RK,JSON.stringify(REM))}catch(e){}pushRem()}
+  function renderRem(){
+    const l=REM.slice().sort((a,b)=>(a.done-b.done)||(a.date||"").localeCompare(b.date||""));
+    $("remList").innerHTML=l.length?l.map(r=>'<div class="case"><div class="prow rem"><div class="box"><input readonly value="'+esc(r.text)+'"></div><div class="box"><input readonly value="'+fmtDate(r.date)+'"></div><button type="button" class="tick'+(r.done?' on':'')+'" data-rt="'+r.id+'">鉁�</button><button type="button" class="remove small" data-rd="'+r.id+'">X</button></div></div>').join(""):'<p class="empty">No reminders. Tap + to add.</p>';
+  }
+  $("remAdd").onclick=()=>{$("rText").value="";$("rDate").value="";$("rTick").classList.remove("on");$("rMsg").textContent="";go("remnew")};
+  $("rTick").onclick=()=>$("rTick").classList.toggle("on");
+  $("rSave").onclick=()=>{const t=$("rText").value.trim(),d=parseDate($("rDate").value);
+    if(!t){$("rMsg").textContent="Write the task.";return}
+    if(!d){$("rMsg").textContent="Write the date like 25-12-2026.";return}
+    REM.push({id:String(Date.now()),text:t,date:d,done:$("rTick").classList.contains("on")});saveRem();goBack()};
+  document.addEventListener("click",e=>{
+    const t=e.target.closest("[data-rt]"),x=e.target.closest("[data-rd]");
+    if(t){const r=REM.filter(z=>z.id===t.dataset.rt)[0];if(r){r.done=!r.done;saveRem();renderRem()}}
+    else if(x){if(!x.dataset.s){x.dataset.s="1";x.textContent="Sure?";return}REM=REM.filter(z=>z.id!==x.dataset.rd);saveRem();renderRem()}
+  });
+  /* called by Android when the system back gesture is used */
+  window.appBack=()=>{if(!$("lock").classList.contains("hidden"))return false;if(stack.length>1){goBack();return true}return false};
+
+  addAccused();renderCal();render();pushRem();
+
+  /* ===== PWA: offline support ===== */
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.protocol==="http:")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
